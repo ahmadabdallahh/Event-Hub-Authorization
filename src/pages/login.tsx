@@ -83,12 +83,12 @@ const LoginPage = () => {
                             Remember me
                         </label>
 
-                        <a
-                            href="#"
+                        <Link
+                            to={"/forget-password"}
                             className="font-medium text-primary-400 transition hover:text-primary-300"
                         >
                             Forgot password?
-                        </a>
+                        </Link>
                     </div>
 
                     <button
