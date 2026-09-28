@@ -1,9 +1,10 @@
 import { Lock, Mail } from 'lucide-react';
 import { Form, Link, useActionData } from 'react-router-dom';
+import PasswordInput from '../components/PasswordInput';
 import type { SignUpActionData } from '../utils/auth/sign-up';
 
 const inputClass =
-    'mt-1 block w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 pl-10 text-gray-100 placeholder:text-gray-500 transition focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500';
+    'mt-1 block w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 pl-10 pr-10 text-gray-100 placeholder:text-gray-500 transition focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
 const fieldErrorClass = 'mt-1 text-sm text-red-400';
 
@@ -74,9 +75,8 @@ const RegisterPage = () => {
                                 aria-hidden="true"
                                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
                             />
-                            <input
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 name="password"
                                 placeholder="At least 6 characters"
                                 className={inputClass}

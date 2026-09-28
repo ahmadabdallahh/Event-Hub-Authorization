@@ -30,3 +30,28 @@ export async function logoutAction() {
     });
     return redirect("/login");
 }
+
+/**
+ * Route guard for authenticated-only pages. Redirects to /login and
+ * remembers where the user was headed via ?from=, so sign-in can return
+ * them there.
+ */
+export async function requireAuth({ request }: { request: Request }) {
+    let isLoggedIn = false;
+    try {
+        const response = await fetch(`${AUTH_API_URL}/me`, {
+            credentials: "include",
+        });
+        isLoggedIn = response.ok;
+    } catch {
+        isLoggedIn = false;
+    }
+
+    if (!isLoggedIn) {
+        const url = new URL(request.url);
+        const target = `${url.pathname}${url.search}`;
+        throw redirect(`/login?from=${encodeURIComponent(target)}`);
+    }
+
+    return { isLoggedIn: true };
+}

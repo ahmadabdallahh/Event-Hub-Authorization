@@ -1,13 +1,17 @@
 import { Lock, Mail } from 'lucide-react';
-import { Form, Link, useActionData } from 'react-router-dom';
+import { Form, Link, useActionData, useSearchParams } from 'react-router-dom';
+import PasswordInput from '../components/PasswordInput';
 
 const inputClass =
-    'mt-1 block w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 pl-10 text-gray-100 placeholder:text-gray-500 transition focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500';
+    'mt-1 block w-full rounded-md border border-gray-700 bg-gray-900 px-3 py-2 pl-10 pr-10 text-gray-100 placeholder:text-gray-500 transition focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500';
 
 const labelClass = 'mb-1 block text-sm font-medium text-gray-300';
 
 const LoginPage = () => {
     const actionData = useActionData() as { error?: string } | undefined;
+    const [searchParams] = useSearchParams();
+    const justReset = searchParams.get('reset') === '1';
+    const from = searchParams.get('from') ?? '';
 
     return (
         <div className="mx-auto flex min-h-[70dvh] w-full max-w-md flex-col justify-center py-12">
@@ -27,6 +31,15 @@ const LoginPage = () => {
                 </div>
 
                 <Form method='post' className="space-y-5">
+                    {from && <input type="hidden" name="from" value={from} />}
+                    {justReset && !actionData?.error && (
+                        <div
+                            role="status"
+                            className="rounded-md border border-primary-500/30 bg-primary-500/10 p-3 text-sm text-primary-300"
+                        >
+                            Password reset. Sign in with your new password.
+                        </div>
+                    )}
                     {actionData?.error && (
                         <div
                             role="alert"
@@ -63,9 +76,8 @@ const LoginPage = () => {
                                 aria-hidden="true"
                                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
                             />
-                            <input
+                            <PasswordInput
                                 id="password"
-                                type="password"
                                 name="password"
                                 placeholder="Your password"
                                 className={inputClass}

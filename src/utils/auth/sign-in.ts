@@ -4,10 +4,24 @@ import { AUTH_API_URL } from "../api";
 
 export type SignInErrors = Partial<Record<"email" | "password", string>>;
 
+/**
+ * Only same-origin paths are honored when bouncing back after login.
+ * Rejects absolute URLs and protocol-relative "//evil.com" so the
+ * ?from= parameter cannot be turned into an open redirect.
+ */
+function safeRedirectTarget(from: string | null): string {
+    if (!from) return "/dashboard";
+    if (!from.startsWith("/") || from.startsWith("//") || from.startsWith("/\\")) {
+        return "/dashboard";
+    }
+    return from;
+}
+
 export async function signIn({ request }: { request: Request }) {
     const formData = await request.formData();
     const email = formData.get('email');
     const password = formData.get('password');
+    const from = formData.get('from');
 
     if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
         return {
@@ -32,7 +46,8 @@ export async function signIn({ request }: { request: Request }) {
             };
         }
 
-        return redirect('/dashboard');
+        // Return the user to the guarded page they were trying to reach.
+        return redirect(safeRedirectTarget(typeof from === 'string' ? from : null));
 
     } catch (error) {
         return {

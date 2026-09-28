@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, type LoaderFunction } from "react-router-dom";
 import ErrorPage from "./pages/ErrorPage";
 import HomePage from "./pages/HomePage";
 import { eventsLoader } from "./utils/events functions/eventLoader";
@@ -15,13 +15,24 @@ import RegisterPage from "./pages/register";
 import DashboardPage, { dashboardLoader } from "./pages/dashboard";
 import { signUp } from "./utils/auth/sign-up";
 import { signIn } from "./utils/auth/sign-in";
-import { logoutAction, sessionLoader } from "./utils/auth/session";
+import { logoutAction, requireAuth, sessionLoader } from "./utils/auth/session";
+import ForgetPasswordPage from "./pages/password/forget-password";
 import VerifyOtpPage from "./pages/password/verify-otp";
 import ResetPasswordPage from "./pages/password/reset-password";
+import { forgotPasswordAction, verifyOtpAction, resetPasswordAction } from "./utils/auth/password-reset";
 
 const EditEventPage = lazy(() => import("./pages/EditEventPage"));
 const EventDetailPage = lazy(() => import("./pages/EventDetailPage"));
 const NewEventPage = lazy(() => import("./pages/NewEventPage"));
+
+// A route has a single loader, so guard-then-load is composed explicitly.
+// The guard throws a redirect before the real loader ever runs.
+function withAuth(loader?: LoaderFunction): LoaderFunction {
+    return async (args) => {
+        await requireAuth({ request: args.request });
+        return loader ? loader(args) : null;
+    };
+}
 
 function lazyRoute(Component: React.LazyExoticComponent<() => React.JSX.Element>) {
     return (
@@ -57,6 +68,7 @@ const router = createBrowserRouter([
                         path: "new",
                         element: lazyRoute(NewEventPage),
                         action: addEvent,
+                        loader: withAuth(),
                     },
                     {
                         path: ":id",
@@ -67,7 +79,7 @@ const router = createBrowserRouter([
                     {
                         path: ":id/edit",
                         element: lazyRoute(EditEventPage),
-                        loader: fetchOneEvent,
+                        loader: withAuth(fetchOneEvent),
                         action: editEventDetails,
                     }
                 ],
@@ -94,7 +106,18 @@ const router = createBrowserRouter([
             },
             {
                 path: "/forget-password",
-                element: <ResetPasswordPage />
+                element: <ForgetPasswordPage />,
+                action: forgotPasswordAction
+            },
+            {
+                path: "/verify-otp",
+                element: <VerifyOtpPage />,
+                action: verifyOtpAction
+            },
+            {
+                path: "/reset-password",
+                element: <ResetPasswordPage />,
+                action: resetPasswordAction
             }
         ],
     },
