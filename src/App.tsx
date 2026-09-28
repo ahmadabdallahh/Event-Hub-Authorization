@@ -16,7 +16,8 @@ import DashboardPage, { dashboardLoader } from "./pages/dashboard";
 import { signUp } from "./utils/auth/sign-up";
 import { signIn } from "./utils/auth/sign-in";
 import { logoutAction, sessionLoader } from "./utils/auth/session";
-import ForgetPasswordPage from "./pages/forget-password";
+import VerifyOtpPage from "./pages/password/verify-otp";
+import ResetPasswordPage from "./pages/password/reset-password";
 
 const EditEventPage = lazy(() => import("./pages/EditEventPage"));
 const EventDetailPage = lazy(() => import("./pages/EventDetailPage"));
@@ -93,7 +94,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "/forget-password",
-                element: <ForgetPasswordPage />
+                element: <ResetPasswordPage />
             }
         ],
     },
