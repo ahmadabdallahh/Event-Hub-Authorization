@@ -1,5 +1,7 @@
 # EventHub — React + Express Event Manager with Cookie Auth
 
+> 🔗 **Portfolio:** [ahmad-abdallah.vercel.app](https://ahmad-abdallah.vercel.app)
+
 A full-stack practice project (based on Maximilian Schwarzmüller's React course, section 23):
 browse events as a guest, then **sign up / log in to create, edit, and delete events**.
 Authentication uses a **JWT stored in an httpOnly cookie** — no token ever touches
